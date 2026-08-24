@@ -48,6 +48,7 @@ func run() -> void:
 			text.contains("[sub_resource type=\"GDScript\""),
 			"sahne icine script gomulmus (kural ihlali): %s" % path
 		)
+	finish()
 
 
 func _collect(

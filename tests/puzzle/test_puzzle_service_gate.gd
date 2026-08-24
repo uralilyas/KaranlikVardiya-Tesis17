@@ -5,6 +5,10 @@ extends TestCase
 ## Bu suite tek bir seyi kanitlar: validator PASS vermeden hicbir pano runtime'a ulasamaz.
 ## Faz 2'de tam corpus (>=10.000 seed) buraya eklenecek; kapinin kendisi simdiden calisir.
 
+## Enum'da karsiligi olmayan sentetik tip. Solver/validator'un "bilmedigim tile'i tahmin
+## etmem" savunmasini, gelecekte eklenecek tile'lar adina canli tutar.
+const UNSUPPORTED_TYPE_PROBE := 999
+
 const AUTHORED_VALID := "res://data/puzzles/fixtures/puzzle_gate_valid.tres"
 const AUTHORED_UNSOLVABLE := "res://data/puzzles/fixtures/puzzle_gate_unsolvable.tres"
 const AUTHORED_SHORTED := "res://data/puzzles/fixtures/puzzle_gate_shorted.tres"
@@ -17,6 +21,7 @@ func run() -> void:
 	_test_panel_refuses_without_validated_puzzle()
 	_test_round_trip()
 	_test_corpus()
+	finish()
 
 
 # --- solver --------------------------------------------------------------
@@ -48,12 +53,17 @@ func _test_solver() -> void:
 	var reverse := _build_diode_puzzle(3)
 	assert_false(CircuitSolver.solve(reverse).is_solved(), "diyot ters yonde iletmemeli")
 
+	# Faz 2'de tum temel elemanlar desteklendigi icin "desteklenmeyen tip" artik enum'da yok.
+	# Savunma yolu yine de korunmali: Faz 2'nin ilerisinde yuk limiti ve sabotaj tile'lari
+	# gelecek. Sentetik bir tip degeriyle bu yolu canli tutuyoruz.
 	check("solver: desteklenmeyen tile tahmin edilmez")
-	var with_relay := _build_line_puzzle()
-	with_relay.get_tile(1, 0).type = CircuitTile.TileType.RELAY
-	var relay_state := CircuitSolver.solve(with_relay)
-	assert_equal(relay_state.unsupported_tiles.size(), 1, "role desteklenmeyen olarak isaretlenmeli")
-	assert_false(relay_state.is_solved(), "desteklenmeyen tile varken cozulmus sayilmamali")
+	var with_unknown := _build_line_puzzle()
+	with_unknown.get_tile(1, 0).type = UNSUPPORTED_TYPE_PROBE
+	var unknown_state := CircuitSolver.solve(with_unknown)
+	assert_equal(
+		unknown_state.unsupported_tiles.size(), 1, "bilinmeyen tip desteklenmeyen olarak isaretlenmeli"
+	)
+	assert_false(unknown_state.is_solved(), "desteklenmeyen tile varken cozulmus sayilmamali")
 
 
 # --- validator -----------------------------------------------------------
@@ -100,10 +110,10 @@ func _test_validator() -> void:
 	)
 
 	check("validator: desteklenmeyen tile reddedilir")
-	var relay := _build_line_puzzle()
-	relay.get_tile(1, 0).type = CircuitTile.TileType.RELAY
+	var unknown := _build_line_puzzle()
+	unknown.get_tile(1, 0).type = UNSUPPORTED_TYPE_PROBE
 	assert_true(
-		validator.validate(relay).reason.begins_with("unsupported_tile:"),
+		validator.validate(unknown).reason.begins_with("unsupported_tile:"),
 		"desteklenmeyen tile reddedilmeli"
 	)
 
@@ -220,6 +230,42 @@ func _test_round_trip() -> void:
 	assert_equal(reloaded.topology_hash(), topology_before, "topology hash degisti")
 	assert_equal(reloaded.graph_hash(), graph_before, "graph hash degisti")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
+
+	check("round-trip: kondansator parametresi korunur")
+	# charge_ticks authored veridir; save/load onu kaybederse pano sessizce baska bir
+	# pano olur. Hash bunu gormek zorunda.
+	var capacitor_puzzle := CircuitPuzzleDefinition.new()
+	capacitor_puzzle.id = &"round_trip_capacitor"
+	capacitor_puzzle.width = 3
+	capacitor_puzzle.height = 1
+	var capacitor := _tile(CircuitTile.TileType.CAPACITOR, CircuitTile.DIR_NORTH | CircuitTile.DIR_SOUTH, 1)
+	capacitor.charge_ticks = 7
+	capacitor_puzzle.tiles = [
+		_tile(CircuitTile.TileType.SOURCE, CircuitTile.DIR_EAST, 0),
+		capacitor,
+		_tile(CircuitTile.TileType.TARGET, CircuitTile.DIR_WEST, 0),
+	]
+	var capacitor_path := "user://round_trip_capacitor.tres"
+	assert_equal(ResourceSaver.save(capacitor_puzzle, capacitor_path), OK, "kondansator panosu kaydedilemedi")
+	var capacitor_reloaded: CircuitPuzzleDefinition = ResourceLoader.load(
+		capacitor_path, "", ResourceLoader.CACHE_MODE_IGNORE
+	)
+	if assert_not_null(capacitor_reloaded, "kondansator panosu geri yuklenemedi"):
+		assert_equal(
+			capacitor_reloaded.get_tile(1, 0).charge_ticks, 7, "charge_ticks round-trip'te kayboldu"
+		)
+		assert_equal(
+			capacitor_reloaded.topology_hash(), capacitor_puzzle.topology_hash(),
+			"kondansator panosunun topology hash'i degisti"
+		)
+	# Ayni pano farkli charge_ticks ile AYNI hash'i vermemeli.
+	var altered := capacitor_puzzle.duplicate_definition()
+	altered.get_tile(1, 0).charge_ticks = 3
+	assert_false(
+		altered.topology_hash() == capacitor_puzzle.topology_hash(),
+		"charge_ticks degisimi topology hash'i degistirmeli"
+	)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(capacitor_path))
 
 	check("round-trip: durum degisimi hash'i degistirir")
 	var mutated := original.duplicate_definition()

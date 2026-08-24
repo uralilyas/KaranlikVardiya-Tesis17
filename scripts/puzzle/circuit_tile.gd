@@ -26,9 +26,24 @@ const ALL_DIRECTIONS := 15
 @export var solution_orientation: int = 0
 @export var solution_switch_closed: bool = true
 
+@export_group("Element parameters")
+## CAPACITOR: dolmasi icin gereken simulasyon adimi sayisi.
+@export_range(1, 16) var charge_ticks: int = 2
+
 @export_group("World link")
 ## TARGET tile'lari icin: bu hedefin besledigi dunya sistemi.
 @export var target_system_id: StringName = &""
+
+
+## Tip adini GUVENLI sekilde dondurur.
+## `TileType.keys()[type]` dogrudan kullanilamaz: enum araligi disindaki bir deger
+## calisma zamani hatasi verir ve cagiran fonksiyonu sessizce yarida keser. Bilinmeyen
+## tile'i temiz reddetmesi gereken savunma yolu tam da boyle bir degerle karsilasir.
+static func type_name(value: int) -> String:
+	var names := TileType.keys()
+	if value < 0 or value >= names.size():
+		return "UNKNOWN(%d)" % value
+	return String(names[value])
 
 
 ## Maskeyi saat yonunde `steps` × 90 derece dondurur.
@@ -73,9 +88,35 @@ func effective_mask() -> int:
 	return rotate_mask(connection_mask, orientation)
 
 
+## Yonlu elemanlarin "birincil yonu". Canonical durumda kuzeydir ve orientation ile doner.
+## Diyot icin ok yonu, role icin kontrol terminali, kondansator icin cikis yonudur.
+func primary_direction() -> int:
+	return rotate_mask(DIR_NORTH, orientation)
+
+
 ## Diyotun ok yonu (yalnizca DIODE icin anlamli).
 func diode_output_direction() -> int:
-	return rotate_mask(DIR_NORTH, orientation)
+	return primary_direction()
+
+
+## Rolenin kontrol terminali. Enerji buradan girerse guc hattina GECMEZ; yalnizca
+## kontak kapanir (docs/PUZZLE_SPEC.md §2).
+func relay_control_direction() -> int:
+	return primary_direction()
+
+
+## Rolenin guc hatti: kontrol terminali disindaki tum baglantilar.
+func relay_power_mask() -> int:
+	return effective_mask() & ~relay_control_direction() & ALL_DIRECTIONS
+
+
+## Kondansatorun cikis yonu. Girisi bunun tersidir; dolmadan cikisa enerji vermez.
+func capacitor_output_direction() -> int:
+	return primary_direction()
+
+
+func capacitor_input_direction() -> int:
+	return opposite_direction(primary_direction())
 
 
 ## Oyuncunun bu tile'i degistirebilmesi mumkun mu?
@@ -100,6 +141,7 @@ func duplicate_tile() -> CircuitTile:
 	copy.switch_closed = switch_closed
 	copy.solution_orientation = solution_orientation
 	copy.solution_switch_closed = solution_switch_closed
+	copy.charge_ticks = charge_ticks
 	copy.target_system_id = target_system_id
 	return copy
 

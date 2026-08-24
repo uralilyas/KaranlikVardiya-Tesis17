@@ -24,9 +24,7 @@ func validate(definition: CircuitPuzzleDefinition) -> PuzzleValidationResult:
 		if tile == null:
 			return PuzzleValidationResult.failure("null_tile")
 		if not CircuitSolver.is_type_supported(tile.type):
-			return PuzzleValidationResult.failure(
-				"unsupported_tile:%s" % CircuitTile.TileType.keys()[tile.type]
-			)
+			return PuzzleValidationResult.failure("unsupported_tile:%s" % CircuitTile.type_name(tile.type))
 		if tile.connection_mask < 0 or tile.connection_mask > CircuitTile.ALL_DIRECTIONS:
 			return PuzzleValidationResult.failure("invalid_connection_mask")
 
@@ -43,8 +41,18 @@ func validate(definition: CircuitPuzzleDefinition) -> PuzzleValidationResult:
 	var initial := CircuitSolver.solve(definition)
 	result.starts_in_short_circuit = initial.is_short_circuit()
 	result.starts_solved = initial.is_solved()
+
+	# Simulasyon butce icinde kararli hale gelmediyse sonuc guvenilmezdir. Dogrulanamayan
+	# bir panoyu "muhtemelen calisir" diye gecirmek yasaktir.
+	if initial.unstable:
+		result.reason = "unstable_simulation"
+		return result
 	if result.starts_in_short_circuit:
 		result.reason = "starts_in_short_circuit"
+		return result
+	# Oyuncu hicbir sey yapmadan sigorta atmasi haksizliktir: pano zaten arizali basliyor.
+	if initial.has_blown_fuse():
+		result.reason = "starts_with_blown_fuse"
 		return result
 	if result.starts_solved:
 		result.reason = "starts_solved"
@@ -54,6 +62,9 @@ func validate(definition: CircuitPuzzleDefinition) -> PuzzleValidationResult:
 	var probe := definition.duplicate_definition()
 	probe.apply_canonical_solution()
 	var solved_state := CircuitSolver.solve(probe)
+	if solved_state.unstable:
+		result.reason = "unstable_simulation"
+		return result
 	if not solved_state.is_solved():
 		result.reason = "canonical_solution_does_not_solve"
 		return result
@@ -72,7 +83,7 @@ func validate(definition: CircuitPuzzleDefinition) -> PuzzleValidationResult:
 		result.minimum_actions = definition.actions_to_canonical_solution()
 		result.minimum_actions_exact = false
 
-	result.dependency_depth = _dependency_depth(probe)
+	result.dependency_depth = _dependency_depth(solved_state)
 	result.valid = true
 	result.reason = "ok"
 	return result
@@ -163,13 +174,10 @@ func _apply_state_key(definition: CircuitPuzzleDefinition, interactive: Array[in
 		tile.switch_closed = key.substr(slot * 2 + 1, 1) == "1"
 
 
-## Kaynaktan hedefe en uzun zorunlu zincir. Faz 2'de role/kondansator bagimliligi eklenir.
-func _dependency_depth(solved_definition: CircuitPuzzleDefinition) -> int:
-	var state := CircuitSolver.solve(solved_definition)
-	var depth := 0
-	for cell in state.energized_targets:
-		var best := 0
-		for source in solved_definition.tiles_of_type(CircuitTile.TileType.SOURCE):
-			best = maxi(best, absi(cell.x - source.x) + absi(cell.y - source.y))
-		depth = maxi(depth, best)
-	return depth
+## Bagimlilik derinligi = cozumun kararli hale gelmesi icin gereken simulasyon adimi.
+##
+## Bu mesafe degil, KADEME sayisidir: her role kontrol zinciri ve her kondansator sarji
+## bir adim ekler. Duz kablo panosu 2, role arkasindaki hedef daha fazla verir. Zorluk
+## skorlayici tam da bunu olcmek ister.
+func _dependency_depth(solved_state: CircuitSolveState) -> int:
+	return solved_state.ticks_used

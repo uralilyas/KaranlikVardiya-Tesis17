@@ -22,6 +22,10 @@ var corpus_size: int = 0
 
 var passed: int = 0
 var failures: Array[Failure] = []
+## `run()` sonuna kadar gelindi mi? GDScript'te bir calisma zamani hatasi fonksiyonu
+## SESSIZCE yarida keser: kalan assert'ler hic calismaz ama suite yine "PASS" gorunur.
+## Her suite sonunda `finish()` cagirir; cagirmadiysa runner bunu HATA sayar.
+var completed: bool = false
 
 var _current_check: String = ""
 
@@ -34,13 +38,18 @@ func teardown() -> void:
 	pass
 
 
-## Alt siniflar burayi doldurur.
+## Alt siniflar burayi doldurur ve sonunda `finish()` cagirir.
 func run() -> void:
 	pass
 
 
+## Suite'in sonuna kadar gelindigini isaretler.
+func finish() -> void:
+	completed = true
+
+
 func is_passing() -> bool:
-	return failures.is_empty()
+	return failures.is_empty() and completed
 
 
 # --- assert API ----------------------------------------------------------

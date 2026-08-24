@@ -13,13 +13,14 @@ const SUITES: Dictionary = {
 	&"traversal": "res://tests/smoke/test_traversal.gd",
 	&"save": "res://tests/save/test_save_manager.gd",
 	&"progression": "res://tests/progression/test_progression.gd",
+	&"circuit_rules": "res://tests/puzzle/test_circuit_rules.gd",
 	&"puzzle": "res://tests/puzzle/test_puzzle_service_gate.gd",
 }
 
 ## Deterministik ve anlamli bir sira: once altyapi, sonra dunya, sonra sistemler.
 const SUITE_ORDER: Array[StringName] = [
 	&"boot", &"scene_integrity", &"room_graph", &"traversal",
-	&"save", &"progression", &"puzzle",
+	&"save", &"progression", &"circuit_rules", &"puzzle",
 ]
 
 ## Takilan bir test sonsuza kadar donmemeli: bekci sure asiminda FAIL ile cikar.
@@ -78,6 +79,11 @@ func _run_all() -> void:
 		suite.setup()
 		await suite.run()
 		suite.teardown()
+
+		if not suite.completed:
+			# run() sonuna ulasilmadi: calisma zamani hatasi suite'i yarida kesmis olmali.
+			# Bu sessizce gecerse geri kalan tum kontroller kaybolur ve suite yalanci PASS verir.
+			suite.fail("suite yarida kesildi — run() tamamlanmadi (calisma zamani hatasi?)")
 
 		total_passed += suite.passed
 		total_failed += suite.failures.size()

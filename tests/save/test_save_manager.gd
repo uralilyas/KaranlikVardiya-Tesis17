@@ -108,3 +108,4 @@ func run() -> void:
 		FileAccess.file_exists(SaveManager.slot_path(SLOT) + ".tmp"),
 		"atomic write sonrasi .tmp dosyasi kalmis"
 	)
+	finish()

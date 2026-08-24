@@ -67,6 +67,7 @@ func run() -> void:
 	malformed.connections = _connections_with_gate(level, &"door_service_c", "flagXlever_shaft_c")
 	var malformed_report := RoomGraphAnalyzer.analyze(malformed)
 	assert_false(malformed_report.ok, "gecersiz gate sozdizimi FAIL vermeliydi")
+	finish()
 
 
 func _clone_level(source: LevelDefinition) -> LevelDefinition:

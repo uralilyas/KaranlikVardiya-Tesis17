@@ -52,3 +52,4 @@ func run() -> void:
 			String(expected_layers[index]),
 			"fizik katmani %d yanlis" % index
 		)
+	finish()

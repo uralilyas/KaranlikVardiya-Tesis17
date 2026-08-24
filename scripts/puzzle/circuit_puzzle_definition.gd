@@ -92,10 +92,13 @@ func topology_hash() -> String:
 		if tile == null:
 			parts.append("null")
 			continue
-		parts.append("%d/%d/%d/%s" % [
+		# charge_ticks authored topoloji verisidir: kaybolursa pano baska bir panodur.
+		# Hash'e dahil olmazsa round-trip testi bu kaybi GORMEZ.
+		parts.append("%d/%d/%d/%d/%s" % [
 			int(tile.type),
 			tile.connection_mask,
 			posmod(tile.solution_orientation, 4),
+			tile.charge_ticks,
 			String(tile.target_system_id),
 		])
 	return "|".join(parts).sha256_text()

@@ -27,6 +27,7 @@ func run() -> void:
 
 	check("gecis 2 — art_independence (tum VisualRoot'lar silinmis)")
 	await _traverse(true)
+	finish()
 
 
 func teardown() -> void:

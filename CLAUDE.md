@@ -108,9 +108,12 @@ Ayrıntı: `.claude/rules/godot-style.md`.
 - **Faz 0: TAMAM** — repo, docs, .claude, Godot 4.3 headless doğrulandı.
 - **Faz 1: TAMAM** — Player (walk/climb/interact/repair/elevator), RoomBase + room graph,
   5 odalı traversal test level, checkpoint, camera rig, placeholder art.
-- **Faz 2: HAZIRLIK** — `scripts/puzzle/` altında tam sözleşme kurulu.
-  - `CircuitSolver` **gerçek enerji propagasyonu** yapar: wire / source / target / switch /
-    diode / ground. Desteklemediği tile'ı (relay, fuse, capacitor) tahmin etmez; işaretler.
+- **Faz 2: SÜRÜYOR** — Adım 1-2 tamam (`docs/PHASE2_PLAN.md`).
+  - `CircuitSimulation` **çok adımlı gerçek enerji simülasyonu** yapar: wire / source / target /
+    switch / diode / ground / **relay / fuse / capacitor**. Röle kontrol hattı, kondansatör şarj
+    gecikmesi ve sigorta arıza koruması modellenmiştir.
+  - Simülasyon bütçe içinde kararlı hale gelmezse `unstable` işaretlenir ve validator panoyu
+    **reddeder** — tahmin üretilmez.
   - `PuzzleValidator` gerçek kontroller yapar: topoloji, `starts_solved`, `starts_in_short_circuit`,
     canonical çözümün gerçekten çözdüğü, ve sınırlı BFS ile `minimum_actions`.
   - `PuzzleGenerator` bilinçli **stub**'tır (Faz 2). `PuzzleService` tek kapıdır ve
@@ -126,4 +129,4 @@ Ayrıntı: `.claude/rules/godot-style.md`.
 | Walk / Climb / Door / Elevator | ✅ | `traversal` (69 kontrol) |
 | 5 oda softlock'suz | ✅ | `room_graph` + `traversal` |
 | Gameplay art'a bağımlı değil | ✅ | `traversal` → `art_independence` geçişi |
-| Toplam | ✅ | 7 suite, 303 kontrol, 0 hata |
+| Toplam | ✅ | 8 suite, 347 kontrol, 0 hata |

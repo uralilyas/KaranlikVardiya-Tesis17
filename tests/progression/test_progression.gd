@@ -117,3 +117,4 @@ func run() -> void:
 	assert_true(NarrativeManager.queue_entry(&"merkez_intro_01"), "ilk kez kuyruklanmali")
 	assert_false(NarrativeManager.queue_entry(&"merkez_intro_01"), "ayni girdi ikinci kez kuyruklanmamali")
 	assert_equal(NarrativeManager.pending_dialogue_count(), 1, "kuyrukta tek girdi olmali")
+	finish()
