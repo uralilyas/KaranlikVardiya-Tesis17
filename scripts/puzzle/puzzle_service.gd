@@ -16,6 +16,9 @@ static var last_failure_reason: String = ""
 static var last_validation: PuzzleValidationResult = null
 static var attempts_used: int = 0
 
+## "Generator henuz yok" bilinen bir durumdur; her istekte degil, surec basina bir kez loglanir.
+static var _generator_notice_logged: bool = false
+
 
 ## Dogrulanmis bir pano dondurur; dogrulanamiyorsa null.
 static func request_puzzle(request: PuzzleRequest) -> CircuitPuzzleDefinition:
@@ -47,7 +50,9 @@ static func request_puzzle(request: PuzzleRequest) -> CircuitPuzzleDefinition:
 		# Generator kategorik olarak uretemiyorsa 32 seed denemenin anlami yok.
 		# Onemli olan degismiyor: runtime pano ALMAZ.
 		last_failure_reason = "generator_not_implemented"
-		push_error("PuzzleService: generator henuz uygulanmadi (Faz 2). Sahne pano ACILMAYACAK.")
+		if not _generator_notice_logged:
+			_generator_notice_logged = true
+			push_error("PuzzleService: generator henuz uygulanmadi (Faz 2). Seeded pano verilmeyecek.")
 		return null
 
 	for attempt in MAX_ATTEMPTS:

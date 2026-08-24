@@ -1,0 +1,50 @@
+name: Kalite Kapısı
+
+# docs/QA_PLAN.md §8 — regression ritüelinin CI karşılığı.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  quality-gate:
+    name: headless boot + test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot 4.3 kur
+        run: ./tools/install_godot.sh
+
+      - name: git diff --check
+        run: git diff --check
+
+      - name: Headless boot / parse smoke
+        run: |
+          set -o pipefail
+          godot --headless --path . --import > /dev/null 2>&1
+          OUT="$(godot --headless --path . --quit-after 120 2>&1)"
+          echo "${OUT}"
+          # Exit code tek başına yetmez; parse/kaynak hatası çıktıda görünür.
+          if echo "${OUT}" | grep -qE "^(SCRIPT ERROR|ERROR)"; then
+            echo "::error::Headless boot sırasında hata var." && exit 1
+          fi
+
+      - name: Tüm test suite'leri
+        run: ./tests/run_tests.sh
+
+      - name: Puzzle güvenlik kapısı (tek kapı ihlali)
+        run: |
+          # PuzzleService dışında hiçbir yer doğrudan puzzle üretemez.
+          if grep -rn "CircuitPuzzleDefinition.new()\|PuzzleGenerator.new()" \
+               scripts/ scenes/ --include=*.gd | grep -v "^scripts/puzzle/"; then
+            echo "::error::puzzle-safety ihlali: PuzzleService kapısı atlanmış." && exit 1
+          fi
+
+      - name: Sahneye gömülü script yok
+        run: |
+          if grep -rln '\[sub_resource type="GDScript"' scenes/; then
+            echo "::error::Sahne içine script gömülmüş (godot-style ihlali)." && exit 1
+          fi

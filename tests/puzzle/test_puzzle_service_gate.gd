@@ -16,6 +16,7 @@ func run() -> void:
 	_test_service_gate()
 	_test_panel_refuses_without_validated_puzzle()
 	_test_round_trip()
+	_test_corpus()
 
 
 # --- solver --------------------------------------------------------------
@@ -287,3 +288,54 @@ func _tile(type: CircuitTile.TileType, mask: int, orientation: int) -> CircuitTi
 	tile.switch_closed = true
 	tile.solution_switch_closed = true
 	return tile
+
+
+# --- seeded corpus (Faz 2 kalite kapisi) --------------------------------
+
+## `--corpus=N` verildiginde N seed PuzzleService'ten gecirilir.
+##
+## Iki AYRI sey olculur ve karistirilmaz:
+##   1. GUVENLIK KAPISI — dogrulanmamis hicbir pano runtime'a ulasmadi mi? (her zaman PASS olmali)
+##   2. CORPUS KAPSAMI  — kac pano gercekten uretilip dogrulandi? (Faz 2 kabul kriteri)
+##
+## Generator henuz stub oldugu icin kapsam 0'dir. Bu bir PASS DEGILDIR; PENDING olarak
+## raporlanir. "Test yesil, demek ki corpus dogrulandi" yanilgisini onlemek sarttir.
+func _test_corpus() -> void:
+	if corpus_size <= 0:
+		return
+
+	check("corpus: guvenlik kapisi")
+	var exposed_invalid := 0
+	var validated := 0
+	var validator := PuzzleValidator.new()
+
+	for index in corpus_size:
+		var request := PuzzleRequest.seeded(index, &"vardiya")
+		var puzzle := PuzzleService.request_puzzle(request)
+		if puzzle == null:
+			continue
+		validated += 1
+		# Kapidan gecen HER pano bagimsiz olarak yeniden dogrulanir. Kapi kendi kendini
+		# onaylamaz; ikinci bir kontrol olmadan "fail = 0" iddiasi bos olur.
+		var result := validator.validate(puzzle)
+		if not result.valid \
+				or result.starts_in_short_circuit \
+				or result.starts_solved \
+				or result.minimum_actions < request.min_actions \
+				or result.minimum_actions > request.max_actions:
+			exposed_invalid += 1
+			if exposed_invalid <= 5:
+				fail("seed %d gecersiz pano ile kapidan gecti: %s" % [index, result.reason])
+
+	assert_equal(exposed_invalid, 0, "dogrulanmamis pano runtime'a ulasti")
+
+	check("corpus: kapsam")
+	print("         corpus: %d istek → %d dogrulanmis pano" % [corpus_size, validated])
+	if validated == 0:
+		print("         DURUM: PENDING — generator Faz 2'de uygulanacak (docs/PHASE2_PLAN.md).")
+		print("         Guvenlik kapisi tuttu, fakat corpus kapsami HENUZ 0'dir.")
+	else:
+		assert_equal(
+			validated, corpus_size,
+			"her seed dogrulanmis pano uretmeliydi (fail = %d)" % (corpus_size - validated)
+		)

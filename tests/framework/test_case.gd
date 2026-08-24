@@ -17,6 +17,8 @@ class Failure extends RefCounted:
 
 var suite_name: String = "suite"
 var tree: SceneTree = null
+## `--corpus=N` ile gelen seed sayisi. 0 = corpus adimi atlanir.
+var corpus_size: int = 0
 
 var passed: int = 0
 var failures: Array[Failure] = []

@@ -73,6 +73,7 @@ func _run_all() -> void:
 
 		suite.suite_name = String(suite_id)
 		suite.tree = self
+		suite.corpus_size = _corpus_size()
 
 		suite.setup()
 		await suite.run()
@@ -102,6 +103,14 @@ func _run_all() -> void:
 	print("SONUC: FAIL")
 	print("")
 	quit(1)
+
+
+## `--corpus=N`: seeded puzzle corpus boyutu. Faz 2 kalite kapisi bunu kullanir.
+func _corpus_size() -> int:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--corpus="):
+			return maxi(0, int(argument.substr(9)))
+	return 0
 
 
 func _requested_suites() -> Array[StringName]:

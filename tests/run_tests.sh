@@ -21,15 +21,25 @@ fi
 # her calistirmada import edilir (degisiklik yoksa maliyeti ihmal edilebilir).
 "${GODOT_BIN}" --headless --path "${PROJECT_DIR}" --import >/dev/null 2>&1
 
+# Suite adlari ve --flag'ler ayrilir: ./tests/run_tests.sh puzzle --corpus=10000
+SUITES=()
+FLAGS=()
+for arg in "$@"; do
+  case "${arg}" in
+    --*) FLAGS+=("${arg}") ;;
+    *)   SUITES+=("${arg}") ;;
+  esac
+done
+
 SUITE_ARG=""
-if [[ $# -gt 0 ]]; then
-  SUITE_ARG="--suite=$(IFS=,; echo "$*")"
+if [[ ${#SUITES[@]} -gt 0 ]]; then
+  SUITE_ARG="--suite=$(IFS=,; echo "${SUITES[*]}")"
 fi
 
 # --fixed-fps gercek zaman senkronunu kapatir: fizik adimlari CPU hizinda ilerler,
 # boylece traversal testi deterministik ve hizli calisir.
 OUTPUT="$("${GODOT_BIN}" --headless --path "${PROJECT_DIR}" --fixed-fps 60 \
-  -s tests/test_runner.gd -- ${SUITE_ARG} 2>&1)"
+  -s tests/test_runner.gd -- ${SUITE_ARG} "${FLAGS[@]+"${FLAGS[@]}"}" 2>&1)"
 STATUS=$?
 
 echo "${OUTPUT}"

@@ -108,6 +108,22 @@ Ayrıntı: `.claude/rules/godot-style.md`.
 - **Faz 0: TAMAM** — repo, docs, .claude, Godot 4.3 headless doğrulandı.
 - **Faz 1: TAMAM** — Player (walk/climb/interact/repair/elevator), RoomBase + room graph,
   5 odalı traversal test level, checkpoint, camera rig, placeholder art.
-- **Faz 2: HAZIRLIK** — `scripts/puzzle/` altında definition/solver/validator/generator/service
-  interface'leri ve stub'lar mevcut. Gerçek devre çözümü henüz yok; `PuzzleService` yalnız
-  validator PASS eden puzzle'ı runtime'a verir.
+- **Faz 2: HAZIRLIK** — `scripts/puzzle/` altında tam sözleşme kurulu.
+  - `CircuitSolver` **gerçek enerji propagasyonu** yapar: wire / source / target / switch /
+    diode / ground. Desteklemediği tile'ı (relay, fuse, capacitor) tahmin etmez; işaretler.
+  - `PuzzleValidator` gerçek kontroller yapar: topoloji, `starts_solved`, `starts_in_short_circuit`,
+    canonical çözümün gerçekten çözdüğü, ve sınırlı BFS ile `minimum_actions`.
+  - `PuzzleGenerator` bilinçli **stub**'tır (Faz 2). `PuzzleService` tek kapıdır ve
+    doğrulanmamış puzzle yerine `null` döner — asla "belki çözülür" ile geçmez.
+  - Plan: `docs/PHASE2_PLAN.md`. Corpus harness hazır: `./tests/run_tests.sh puzzle --corpus=N`.
+
+### Faz 0 + Faz 1 kabul durumu
+
+| Kriter | Durum | Kanıt |
+| --- | --- | --- |
+| Headless açılış | ✅ | `godot --headless --path . --quit-after 120` — hatasız |
+| Parser/script/resource error yok | ✅ | `scene_integrity` (90 kontrol) |
+| Walk / Climb / Door / Elevator | ✅ | `traversal` (69 kontrol) |
+| 5 oda softlock'suz | ✅ | `room_graph` + `traversal` |
+| Gameplay art'a bağımlı değil | ✅ | `traversal` → `art_independence` geçişi |
+| Toplam | ✅ | 7 suite, 303 kontrol, 0 hata |
