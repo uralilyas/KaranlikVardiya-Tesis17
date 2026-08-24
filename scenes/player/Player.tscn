@@ -1,0 +1,62 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/interaction_detector.gd" id="2_detector"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 20.0
+height = 96.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(150, 130)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_climb"]
+size = Vector2(28, 40)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+motion_mode = 0
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.909804, 0.894118, 0.862745, 1)
+polygon = PackedVector2Array(-20, -48, 20, -48, 20, 48, -20, 48)
+
+[node name="HeadLampAnchor" type="Marker2D" parent="VisualRoot"]
+position = Vector2(12, -38)
+
+[node name="RepairSparkAnchor" type="Marker2D" parent="VisualRoot"]
+position = Vector2(24, 0)
+
+[node name="ToolAnchor" type="Marker2D" parent="VisualRoot"]
+position = Vector2(18, 12)
+
+[node name="InteractionDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("2_detector")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionDetector"]
+shape = SubResource("RectangleShape2D_interact")
+
+[node name="ClimbDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClimbDetector"]
+shape = SubResource("RectangleShape2D_climb")
+
+[node name="Audio" type="Node2D" parent="."]
+
+[node name="FootstepPlayer" type="AudioStreamPlayer2D" parent="Audio"]
+
+[node name="FoleyPlayer" type="AudioStreamPlayer2D" parent="Audio"]
+
+[node name="CameraTarget" type="Marker2D" parent="."]
+position = Vector2(0, -24)

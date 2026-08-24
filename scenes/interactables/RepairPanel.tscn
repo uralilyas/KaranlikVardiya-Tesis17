@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactables/repair_panel.gd" id="1_repair_panel"]
+
+[node name="RepairPanel" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_repair_panel")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+
+[node name="VisualRoot" type="Node2D" parent="."]

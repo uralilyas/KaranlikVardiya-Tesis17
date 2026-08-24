@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactable_placement.gd" id="1_wb5fa"]
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="2_xx1wo"]
+
+[sub_resource type="Resource" id="Resource_5w1ap"]
+script = ExtResource("1_wb5fa")
+kind = 4
+interact_id = &"checkpoint_machine_hall"
+position = Vector2(1200, 570)
+size = Vector2(260, 240)
+prompt_text = ""
+gate_condition = ""
+flag_id = &""
+target_system_id = &""
+vector_param = Vector2(0, 0)
+narrative_entry_id = &""
+
+[resource]
+script = ExtResource("2_xx1wo")
+id = &"room_machine_hall"
+display_name = "Makine Salonu"
+room_type = 4
+region = "Ofis/Yönetim"
+size = Vector2(1600, 720)
+solid_rects = Array[Rect2]([Rect2(0, 660, 1600, 60), Rect2(0, 0, 1600, 40), Rect2(0, 40, 40, 620), Rect2(1560, 40, 40, 620)])
+climb_rects = Array[Rect2]([])
+spawn_point = Vector2(1200, 612)
+interactables = Array[ExtResource("1_wb5fa")]([SubResource("Resource_5w1ap")])
+provides = Array[String]([])

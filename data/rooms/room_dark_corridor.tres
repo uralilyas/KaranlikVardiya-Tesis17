@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactable_placement.gd" id="1_ilmcu"]
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="2_2pn7v"]
+
+[resource]
+script = ExtResource("2_2pn7v")
+id = &"room_dark_corridor"
+display_name = "Karanlık Koridor"
+room_type = 0
+region = "Ofis/Yönetim"
+size = Vector2(1600, 720)
+solid_rects = Array[Rect2]([Rect2(0, 660, 1600, 60), Rect2(0, 0, 1600, 40), Rect2(1560, 40, 40, 620)])
+climb_rects = Array[Rect2]([])
+spawn_point = Vector2(120, 612)
+interactables = Array[ExtResource("1_ilmcu")]([])
+provides = Array[String]([])

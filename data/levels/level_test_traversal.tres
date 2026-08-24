@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_connection.gd" id="1_517ha"]
+[ext_resource type="Script" path="res://scripts/world/room_entry.gd" id="2_fac1h"]
+[ext_resource type="Resource" path="res://data/rooms/room_shift_office.tres" id="3_qwuif"]
+[ext_resource type="Resource" path="res://data/rooms/room_dark_corridor.tres" id="4_r3gce"]
+[ext_resource type="Resource" path="res://data/rooms/room_service_shaft.tres" id="5_8n3bf"]
+[ext_resource type="Resource" path="res://data/rooms/room_panel_bay.tres" id="6_ildm1"]
+[ext_resource type="Resource" path="res://data/rooms/room_machine_hall.tres" id="7_td0j2"]
+[ext_resource type="Script" path="res://scripts/world/level_definition.gd" id="8_88cmo"]
+
+[sub_resource type="Resource" id="Resource_y5o1h"]
+script = ExtResource("1_517ha")
+from_room_id = &"room_shift_office"
+to_room_id = &"room_dark_corridor"
+kind = 1
+gate_condition = ""
+bidirectional = true
+character_only = &""
+interact_id = &"door_lobby_b"
+
+[sub_resource type="Resource" id="Resource_cxbdg"]
+script = ExtResource("1_517ha")
+from_room_id = &"room_dark_corridor"
+to_room_id = &"room_service_shaft"
+kind = 2
+gate_condition = ""
+bidirectional = true
+character_only = &""
+interact_id = &"ladder_shaft_c"
+
+[sub_resource type="Resource" id="Resource_dmcev"]
+script = ExtResource("1_517ha")
+from_room_id = &"room_service_shaft"
+to_room_id = &"room_panel_bay"
+kind = 1
+gate_condition = "flag:lever_shaft_c"
+bidirectional = true
+character_only = &""
+interact_id = &"door_service_c"
+
+[sub_resource type="Resource" id="Resource_mxgob"]
+script = ExtResource("1_517ha")
+from_room_id = &"room_panel_bay"
+to_room_id = &"room_machine_hall"
+kind = 3
+gate_condition = "system:elevator_a=RESTORED"
+bidirectional = true
+character_only = &""
+interact_id = &"elevator_a"
+
+[sub_resource type="Resource" id="Resource_30kp2"]
+script = ExtResource("2_fac1h")
+room = ExtResource("3_qwuif")
+world_offset = Vector2(0, 0)
+
+[sub_resource type="Resource" id="Resource_1lxko"]
+script = ExtResource("2_fac1h")
+room = ExtResource("4_r3gce")
+world_offset = Vector2(1600, 0)
+
+[sub_resource type="Resource" id="Resource_eettx"]
+script = ExtResource("2_fac1h")
+room = ExtResource("5_8n3bf")
+world_offset = Vector2(1600, -720)
+
+[sub_resource type="Resource" id="Resource_v2vbs"]
+script = ExtResource("2_fac1h")
+room = ExtResource("6_ildm1")
+world_offset = Vector2(3200, -720)
+
+[sub_resource type="Resource" id="Resource_k6d71"]
+script = ExtResource("2_fac1h")
+room = ExtResource("7_td0j2")
+world_offset = Vector2(3200, -1440)
+
+[resource]
+script = ExtResource("8_88cmo")
+id = &"level_test_traversal"
+display_name = "Traversal Doğrulama Hattı"
+region = "B-Kat Servis"
+campaign_level = 0
+rooms = Array[ExtResource("2_fac1h")]([SubResource("Resource_30kp2"), SubResource("Resource_1lxko"), SubResource("Resource_eettx"), SubResource("Resource_v2vbs"), SubResource("Resource_k6d71")])
+connections = Array[ExtResource("1_517ha")]([SubResource("Resource_y5o1h"), SubResource("Resource_cxbdg"), SubResource("Resource_dmcev"), SubResource("Resource_mxgob")])
+start_room_id = &"room_shift_office"
+exit_room_id = &"room_machine_hall"
+required_panel_ids = Array[StringName]([&"panel_b_distribution"])
+narrative_beats = Array[StringName]([&"merkez_intro_01"])
+score_par_seconds = 240

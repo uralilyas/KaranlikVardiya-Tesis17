@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactable_placement.gd" id="1_ajqk5"]
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="2_3qeun"]
+
+[sub_resource type="Resource" id="Resource_rao0i"]
+script = ExtResource("1_ajqk5")
+kind = 2
+interact_id = &"lever_shaft_c"
+position = Vector2(700, 612)
+size = Vector2(90, 160)
+prompt_text = "E — Servis Kaldıracı"
+gate_condition = ""
+flag_id = &"lever_shaft_c"
+target_system_id = &""
+vector_param = Vector2(0, 0)
+narrative_entry_id = &""
+
+[sub_resource type="Resource" id="Resource_l2wie"]
+script = ExtResource("1_ajqk5")
+kind = 0
+interact_id = &"door_service_c"
+position = Vector2(1600, 560)
+size = Vector2(40, 200)
+prompt_text = "E — Servis Kapısı"
+gate_condition = "flag:lever_shaft_c"
+flag_id = &""
+target_system_id = &""
+vector_param = Vector2(0, 0)
+narrative_entry_id = &""
+
+[resource]
+script = ExtResource("2_3qeun")
+id = &"room_service_shaft"
+display_name = "Servis Şaftı"
+room_type = 3
+region = "Ofis/Yönetim"
+size = Vector2(1600, 720)
+solid_rects = Array[Rect2]([Rect2(0, 660, 1600, 60), Rect2(0, 0, 1600, 40), Rect2(0, 40, 40, 620)])
+climb_rects = Array[Rect2]([Rect2(1200, 520, 80, 812)])
+spawn_point = Vector2(1240, 612)
+interactables = Array[ExtResource("1_ajqk5")]([SubResource("Resource_rao0i"), SubResource("Resource_l2wie")])
+provides = Array[String](["flag:lever_shaft_c"])

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CircuitPuzzleDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/circuit_puzzle_definition.gd" id="1_4kafo"]
+[ext_resource type="Script" path="res://scripts/puzzle/circuit_tile.gd" id="2_gtfce"]
+
+[sub_resource type="Resource" id="Resource_8r5qx"]
+script = ExtResource("2_gtfce")
+type = 2
+connection_mask = 2
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[sub_resource type="Resource" id="Resource_86hqp"]
+script = ExtResource("2_gtfce")
+type = 1
+connection_mask = 10
+orientation = 1
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[sub_resource type="Resource" id="Resource_6bvm2"]
+script = ExtResource("2_gtfce")
+type = 3
+connection_mask = 8
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[resource]
+script = ExtResource("1_4kafo")
+id = &"puzzle_gate_valid"
+width = 3
+height = 1
+tiles = Array[ExtResource("2_gtfce")]([SubResource("Resource_8r5qx"), SubResource("Resource_86hqp"), SubResource("Resource_6bvm2")])
+difficulty_id = &"vardiya"
+seed_value = 0
+is_seeded = false
+difficulty_score = 0.0
+world_system_id = &"elevator_a"

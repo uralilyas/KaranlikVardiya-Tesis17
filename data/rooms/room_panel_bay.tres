@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactable_placement.gd" id="1_asvps"]
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="2_17vx5"]
+
+[sub_resource type="Resource" id="Resource_pn0jh"]
+script = ExtResource("1_asvps")
+kind = 3
+interact_id = &"panel_b_distribution"
+position = Vector2(400, 612)
+size = Vector2(110, 190)
+prompt_text = "E — Pano Onar"
+gate_condition = ""
+flag_id = &""
+target_system_id = &"elevator_a"
+vector_param = Vector2(0, 0)
+narrative_entry_id = &""
+
+[sub_resource type="Resource" id="Resource_u7hw4"]
+script = ExtResource("1_asvps")
+kind = 1
+interact_id = &"elevator_a"
+position = Vector2(1200, 612)
+size = Vector2(140, 210)
+prompt_text = "E — Asansör"
+gate_condition = "system:elevator_a=RESTORED"
+flag_id = &""
+target_system_id = &"elevator_a"
+vector_param = Vector2(0, -720)
+narrative_entry_id = &""
+
+[resource]
+script = ExtResource("2_17vx5")
+id = &"room_panel_bay"
+display_name = "Pano Odası"
+room_type = 1
+region = "Ofis/Yönetim"
+size = Vector2(1600, 720)
+solid_rects = Array[Rect2]([Rect2(0, 660, 1600, 60), Rect2(0, 0, 1600, 40), Rect2(1560, 40, 40, 620)])
+climb_rects = Array[Rect2]([])
+spawn_point = Vector2(200, 612)
+interactables = Array[ExtResource("1_asvps")]([SubResource("Resource_pn0jh"), SubResource("Resource_u7hw4")])
+provides = Array[String](["panel:panel_b_distribution", "system:elevator_a=RESTORED"])

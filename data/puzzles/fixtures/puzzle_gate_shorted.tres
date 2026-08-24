@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="CircuitPuzzleDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/circuit_puzzle_definition.gd" id="1_4410c"]
+[ext_resource type="Script" path="res://scripts/puzzle/circuit_tile.gd" id="2_5ifkr"]
+
+[sub_resource type="Resource" id="Resource_83r4t"]
+script = ExtResource("2_5ifkr")
+type = 2
+connection_mask = 2
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[sub_resource type="Resource" id="Resource_w6m82"]
+script = ExtResource("2_5ifkr")
+type = 1
+connection_mask = 10
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[sub_resource type="Resource" id="Resource_hr4im"]
+script = ExtResource("2_5ifkr")
+type = 9
+connection_mask = 8
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[sub_resource type="Resource" id="Resource_hwrsy"]
+script = ExtResource("2_5ifkr")
+type = 0
+connection_mask = 0
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[sub_resource type="Resource" id="Resource_qn853"]
+script = ExtResource("2_5ifkr")
+type = 0
+connection_mask = 0
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[sub_resource type="Resource" id="Resource_rcade"]
+script = ExtResource("2_5ifkr")
+type = 3
+connection_mask = 1
+orientation = 0
+switch_closed = true
+solution_orientation = 0
+solution_switch_closed = true
+target_system_id = &""
+
+[resource]
+script = ExtResource("1_4410c")
+id = &"puzzle_gate_shorted"
+width = 3
+height = 2
+tiles = Array[ExtResource("2_5ifkr")]([SubResource("Resource_83r4t"), SubResource("Resource_w6m82"), SubResource("Resource_hr4im"), SubResource("Resource_hwrsy"), SubResource("Resource_qn853"), SubResource("Resource_rcade")])
+difficulty_id = &"vardiya"
+seed_value = 0
+is_seeded = false
+difficulty_score = 0.0
+world_system_id = &""
